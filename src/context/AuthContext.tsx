@@ -8,7 +8,7 @@ import {
 } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authApi } from '@/api/auth';
-import { setTokens, setAuthCallbacks } from '@/api/axios';
+import { setTokens, setAuthCallbacks, getAccessToken } from '@/api/axios';
 import type { UserInfo, LoginRequest, RegisterRequest, AuthResponse } from '@/types';
 
 interface AuthContextType {
@@ -43,9 +43,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAuthCallbacks(handleAuthSuccess, handleAuthFailed);
   }, [handleAuthSuccess, handleAuthFailed]);
 
-  // On mount — no persisted tokens (memory-only), so just stop loading
+  // On mount — try to restore session from localStorage
   useEffect(() => {
-    setIsLoading(false);
+    const token = getAccessToken();
+    if (token) {
+      authApi
+        .getMe()
+        .then((res) => setUser(res.data))
+        .catch(() => {
+          setTokens(null, null);
+        })
+        .finally(() => setIsLoading(false));
+    } else {
+      setIsLoading(false);
+    }
   }, []);
 
   const login = useCallback(async (data: LoginRequest) => {

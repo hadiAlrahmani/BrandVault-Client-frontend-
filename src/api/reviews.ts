@@ -37,4 +37,7 @@ export const publicReviewApi = {
 
   addApproval: (token: string, assetId: string, data: PublicApprovalRequest) =>
     api.post<ApprovalResponse>(`/reviews/${token}/assets/${assetId}/approvals`, data),
+
+  getFileUrl: (token: string, assetId: string, versionNumber: number) =>
+    `${api.defaults.baseURL}/reviews/${token}/assets/${assetId}/versions/${versionNumber}/download`,
 };

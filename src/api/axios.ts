@@ -9,9 +9,9 @@ const api = axios.create({
   },
 });
 
-// --- Token storage (module-level, NOT localStorage) ---
-let accessToken: string | null = null;
-let refreshToken: string | null = null;
+// --- Token storage (localStorage for session persistence) ---
+let accessToken: string | null = localStorage.getItem('bv_access_token');
+let refreshToken: string | null = localStorage.getItem('bv_refresh_token');
 
 // Callbacks so AuthContext can react to interceptor-driven token changes
 let onTokenRefreshed: ((response: AuthResponse) => void) | null = null;
@@ -20,6 +20,16 @@ let onAuthFailed: (() => void) | null = null;
 export function setTokens(access: string | null, refresh: string | null) {
   accessToken = access;
   refreshToken = refresh;
+  if (access) {
+    localStorage.setItem('bv_access_token', access);
+  } else {
+    localStorage.removeItem('bv_access_token');
+  }
+  if (refresh) {
+    localStorage.setItem('bv_refresh_token', refresh);
+  } else {
+    localStorage.removeItem('bv_refresh_token');
+  }
 }
 
 export function getAccessToken() {

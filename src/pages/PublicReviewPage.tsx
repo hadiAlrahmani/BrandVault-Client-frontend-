@@ -33,6 +33,12 @@ import type {
   AssetDetailResponse,
 } from '@/types';
 
+const IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.svg', '.webp', '.bmp'];
+
+function isImageFile(fileType: string) {
+  return IMAGE_EXTENSIONS.includes(fileType.toLowerCase());
+}
+
 export function PublicReviewPage() {
   const { token } = useParams<{ token: string }>();
   const [review, setReview] = useState<PublicReviewResponse | null>(null);
@@ -185,6 +191,19 @@ export function PublicReviewPage() {
             </CardHeader>
           </Card>
 
+          {/* Image preview */}
+          {isImageFile(selectedAsset.fileType) && token && (
+            <Card>
+              <CardContent className="p-4">
+                <img
+                  src={publicReviewApi.getFileUrl(token, selectedAsset.id, selectedAsset.currentVersion)}
+                  alt={selectedAsset.name}
+                  className="w-full rounded-md"
+                />
+              </CardContent>
+            </Card>
+          )}
+
           {/* Versions */}
           {selectedAsset.versions.length > 0 && (
             <Card>
@@ -336,15 +355,26 @@ export function PublicReviewPage() {
               {review.assets.map((asset) => (
                 <Card
                   key={asset.id}
-                  className={`transition-shadow hover:shadow-md ${
+                  className={`transition-shadow hover:shadow-md overflow-hidden ${
                     isExpired ? '' : 'cursor-pointer'
                   }`}
                   onClick={() => !isExpired && handleSelectAsset(asset)}
                 >
+                  {isImageFile(asset.fileType) && token ? (
+                    <div className="w-full h-40 bg-muted">
+                      <img
+                        src={publicReviewApi.getFileUrl(token, asset.id, asset.currentVersion)}
+                        alt={asset.name}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  ) : null}
                   <CardContent className="py-4">
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-3">
-                        <FileImage className="h-8 w-8 text-muted-foreground" />
+                        {!isImageFile(asset.fileType) && (
+                          <FileImage className="h-8 w-8 text-muted-foreground" />
+                        )}
                         <div>
                           <p className="font-medium">{asset.name}</p>
                           <p className="text-xs text-muted-foreground">
